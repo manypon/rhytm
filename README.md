@@ -1,4 +1,4 @@
-# Ритм / Rhytm — 0.1.1.0 (alpha)
+# Ритм / Rhytm — 0.1.1.1 (alpha)
 
 Telegram Mini App для личной продуктивности: привычки, задачи, финансы, здоровье, настроение, фокус и цели. Светлый интерфейс по согласованному макету, русский язык, адаптивная веб-версия.
 
@@ -27,6 +27,7 @@ npm run build
 2. В Vercel → Project Settings → Environment Variables добавьте `TELEGRAM_BOT_TOKEN` как Secret только для production и сделайте новый деплой. Альтернатива — одноимённый Supabase Edge Function Secret. Токен не коммитить и не помещать в браузерные env.
 3. В @BotFather настройте Main Mini App / Menu Button со ссылкой HTTPS на production Vercel.
 4. Запустите через бота и проверьте создание профиля, запись и изоляцию двух отдельных тестовых аккаунтов.
+5. Для ответа на /start настройте Telegram Bot API webhook на `https://rhytm-blue.vercel.app/api/telegram-webhook` с отдельным секретом `TELEGRAM_WEBHOOK_SECRET` (Vercel production Secret). Не публикуйте его.
 
 Схема базы применена на выделенном проекте Rhytm; миграция есть в supabase/migrations. Для нового окружения примените её через Supabase CLI и разверните функцию с конфигом из supabase/config.toml. JWT-проверка шлюза отключена только здесь, потому что сама функция аутентифицирует каждый запрос Telegram HMAC. Vercel endpoint `/api/telegram-verify` проверяет подпись и возвращает только ID и имя; при отказе проверки или недоступности сервера API не предоставляет доступ.
 
@@ -38,7 +39,7 @@ npm run build
 - patch — исправления и небольшие функции;
 - build — внутренние итерации.
 
-npm требует semver из трёх компонентов, поэтому package.json использует соответствующее 0.1.0; интерфейс читает полную версию из VERSION (сейчас 0.1.1.0). Коммиты по Conventional Commits: feat:, fix:, docs:, test:, refactor:, chore:, ci:. Не коммитить .env, .vercel, node_modules и секреты.
+npm требует semver из трёх компонентов, поэтому package.json использует соответствующее 0.1.0; интерфейс читает полную версию из VERSION (сейчас 0.1.1.1). Коммиты по Conventional Commits: feat:, fix:, docs:, test:, refactor:, chore:, ci:. Не коммитить .env, .vercel, node_modules и секреты.
 
 ## Границы alpha
 

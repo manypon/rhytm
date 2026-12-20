@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1.1 — alpha
+
+### Added
+- Приветствие Telegram-бота на /start и /help с кнопкой запуска Mini App.
+- Проверка секретного заголовка webhook и тесты.
+
 ## 0.1.1.0 — alpha
 
 ### Added
