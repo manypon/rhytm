@@ -37,8 +37,18 @@
 </div>
 
 <h2 align="center">Интерфейс</h2>
-<p align="center"><img src="docs/assets/interface-preview.svg" width="860" alt="Иллюстративные макеты экранов Ритма"></p>
-<p align="center"><sub>Иллюстративные макеты · демонстрационные данные · не реальные скриншоты</sub></p>
+<div align="center">
+
+| Сегодня | Задачи |
+| :---: | :---: |
+| <img src="docs/assets/screenshots/today.webp" width="290" alt="Дашборд Ритма"> | <img src="docs/assets/screenshots/tasks.webp" width="290" alt="Задачи"> |
+| **Профиль** | **Быстрое добавление** |
+| <img src="docs/assets/screenshots/profile.webp" width="290" alt="Профиль"> | <img src="docs/assets/screenshots/quick-add.webp" width="290" alt="Меню добавления"> |
+
+<sub>Реальные скриншоты версии 0.1.1.2 · имя скрыто</sub>
+
+</div>
+
 <p align="center"><a href="https://rhytm-blue.vercel.app/">Посмотреть живой интерфейс</a></p>
 
 <h2 align="center">Как начать</h2>
@@ -49,7 +59,7 @@
 
 <h2 align="center">Развитие</h2>
 
-Ритм находится на стадии **alpha**. Некоторые функции могут работать нестабильно. Известные ограничения включают мобильный экспорт, график настроения, ввод чисел, календарь и конвертацию валют.
+<p align="center">Ритм находится на стадии <b>alpha</b>. Некоторые функции могут работать нестабильно.</p>
 
 <p align="center"><a href="docs/FIXES.md">План исправлений</a> · <a href="CHANGELOG.md">История обновлений</a> · <a href="https://github.com/manypon/rhytm/issues">Сообщить о проблеме</a></p>
 
@@ -81,3 +91,4 @@
 [Telegram](https://t.me/manyrhytmbot) · [Демо](https://rhytm-blue.vercel.app/) · [GitHub](https://github.com/manypon/rhytm)
 
 </div>
+
