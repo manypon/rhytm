@@ -9,3 +9,94 @@
 
 .calendar-nav{display:flex;align-items:center;justify-content:space-between;margin:12px 0}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-bottom:16px}.calendar-grid button{aspect-ratio:1;border-radius:12px;background:#f3f1f8}.calendar-grid button.selected{background:var(--accent);color:white}.calendar-grid button:disabled{opacity:.35}.calendar-grid small{font-size:11px;color:#777}.calendar-sheet{max-width:420px}.mood-chart{display:flex;gap:6px;align-items:stretch}.mood-axis{display:flex;flex-direction:column;justify-content:space-between;padding:15px 0 8px}.mood-chart .linechart{flex:1;min-width:0;height:130px;max-height:none;aspect-ratio:auto}.chart-empty{text-align:center;padding:25px}.calendar-button{display:grid;place-items:center}
 .notification-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px}.notification-toggle span{display:grid;gap:4px}.notification-toggle small{color:#71717c}.notification-toggle input{width:24px;height:24px;accent-color:var(--accent)}
+
+/* Device-local appearance preference. The light theme retains its existing palette. */
+.theme-options{display:grid;gap:10px}
+.theme-card{width:100%;text-align:left;border:1px solid var(--line);box-shadow:none}
+.theme-card.theme-selected{border-color:var(--accent)}
+.theme-preview{border:1px solid #dcd7e7;flex:none}
+.theme-preview.preview-light{background:#f1eef7}
+.theme-preview.preview-light i{background:#fff}
+.theme-preview.preview-light i:first-child{background:#d9c8f8}
+.theme-preview.preview-dark{background:#101010;border-color:#393939}
+.theme-preview.preview-dark i{background:#292929}
+.theme-preview.preview-dark i:first-child{background:#b49aff}
+.theme-radio{width:21px;height:21px;flex:none;border:1.5px solid var(--muted);border-radius:50%}
+
+:root[data-theme="dark"]{color:#f5f5f5;background:#080808;color-scheme:dark;--muted:#a6a6af;--line:#2b2b2d}
+.app[data-theme="dark"]{--muted:#a6a6af;--line:#2b2b2d;--surface:#141414;--raised:#1b1b1d;--ring-track:#303033;--timer-track:#29292c;--chart-grid:#313135;--chart-point:#141414;color:#f5f5f5;background:#080808}
+.app[data-theme="dark"] :is(.panel,.module-card,.stat-strip button,.sheet,.confirm-sheet){background:var(--surface);border-color:var(--line);box-shadow:none}
+.app[data-theme="dark"] .topbar{background:#080808f2;border-color:var(--line)}
+.app[data-theme="dark"] .bottom-nav{background:#101010f5;border-color:var(--line);box-shadow:none;border-radius:20px 20px 0 0}
+.app[data-theme="dark"] .bottom-nav button{color:var(--muted)}
+.app[data-theme="dark"] .bottom-nav .active{color:var(--accent)}
+.app[data-theme="dark"] .nav-plus span{background:var(--accent);color:#101010;border-radius:14px}
+.app[data-theme="dark"] :is(.mini-brand,.brand-icon,.avatar){background:var(--accent);box-shadow:none;color:#101010}
+.app[data-theme="dark"] :is(.top-avatar,.icon-btn,.calendar-button,.round,.play-indicator){background:var(--raised);border-color:var(--line);box-shadow:none;color:#eee}
+.app[data-theme="dark"] :is(.demo-banner,.seg,.secondary,.add-btn,.calendar-grid button,.week i){background:var(--raised);border-color:var(--line);color:#d8d8dc}
+.app[data-theme="dark"] :is(.seg .selected,.calendar-grid button.selected,.timer-main,.primary){background:var(--accent);color:#101010;box-shadow:none}
+.app[data-theme="dark"] .seg button:not(.selected){color:var(--muted)}
+.app[data-theme="dark"] :is(.add-btn:hover,.mood-choices .picked){background:color-mix(in srgb,var(--accent) 18%,#161616);color:var(--accent)}
+.app[data-theme="dark"] :is(.headline p,.desktop-title p,.module-label>span,.goal-preview,.muted,.bar-col small,.bar-col>span,.project-row p,.health-card>span:not(.icon-box),.version,.notification-toggle small,.calendar-grid small,.confirm-sheet p,.field,.empty,.week button,.three-stats small){color:var(--muted)}
+.app[data-theme="dark"] .positive,.app[data-theme="dark"] .green-text{color:#75db92}
+.app[data-theme="dark"] .negative,.app[data-theme="dark"] .error{color:#ff879d}
+.app[data-theme="dark"] .amber-text{color:#f5c170}
+.app[data-theme="dark"] .icon-box{background:color-mix(in srgb,var(--accent) 16%,#151515);color:var(--accent)}
+.app[data-theme="dark"] .icon-box.green{background:#1b2b20;color:#79d993}
+.app[data-theme="dark"] .icon-box.blue{background:#1c2938;color:#8ab9ff}
+.app[data-theme="dark"] .icon-box.rose{background:#321d26;color:#ff91ad}
+.app[data-theme="dark"] .icon-box.amber{background:#33291a;color:#f3c36f}
+.app[data-theme="dark"] .icon-box.indigo{background:#28233c;color:#b9a8ff}
+.app[data-theme="dark"] .icon-box.gray{background:#252528;color:#bcbcc3}
+.app[data-theme="dark"] :is(.progress,.handle){background:#303033}
+.app[data-theme="dark"] .mini-ring:after,.app[data-theme="dark"] .donut>span{background:var(--surface)}
+.app[data-theme="dark"] :is(.bar-track,.list-row){border-color:var(--line)}
+.app[data-theme="dark"] .check{background:#1a1a1b;border-color:#66666d}
+.app[data-theme="dark"] .check.checked,.app[data-theme="dark"] .week i.done{background:#65d389;border-color:#65d389;color:#0c1a11}
+.app[data-theme="dark"] .week .active i{outline-color:var(--accent)}
+.app[data-theme="dark"] .tag{background:#30263e;color:#c9b5ff}
+.app[data-theme="dark"] .priority{background:#252527;color:#c3c3ca}
+.app[data-theme="dark"] .priority.high,.app[data-theme="dark"] .delete{background:#38202a;color:#ff91a7}
+.app[data-theme="dark"] .priority.low{background:#203326;color:#91d9a1}
+.app[data-theme="dark"] .struck{color:#85858c}
+.app[data-theme="dark"] .timer-ring{box-shadow:none}
+.app[data-theme="dark"] .timer-ring>div{background:#080808}
+.app[data-theme="dark"] .timer-main svg{fill:#101010}
+.app[data-theme="dark"] .streak-card{background:#17251c;color:#8fdda2;border:1px solid #2e4635}
+.app[data-theme="dark"] .streak-card :is(h1,h1 small,p,span){color:#c3e6ca}
+.app[data-theme="dark"] .leaf-art{color:#375f4380}
+.app[data-theme="dark"] .award b{color:#f0f0f3}
+.app[data-theme="dark"] .award.locked{background:#171719;color:#777780}
+.app[data-theme="dark"] .award.locked b,.app[data-theme="dark"] .award.locked .tag{color:#aaaab1}
+.app[data-theme="dark"] .award.locked .tag{background:#262629}
+.app[data-theme="dark"] :is(.field input,.field select,.field textarea,.export-preview){background:#101010;color:#f5f5f5;border-color:#36363b}
+.app[data-theme="dark"] .color-options button{border-color:#171717;box-shadow:none}
+.app[data-theme="dark"] .overlay{background:#000a}
+.app[data-theme="dark"] .toast{background:#29292d;color:#fff;border:1px solid #414147}
+.app[data-theme="dark"] .danger-action{background:#ad2845;color:#fff}
+.app[data-theme="dark"] .theme-card.theme-selected{border-color:var(--accent)}
+.dark-overview{display:grid;gap:10px}
+.dark-habit-summary .section-head{margin-bottom:13px;font-size:15px}
+.dark-habit-summary .section-head span{color:var(--muted);font-size:13px}
+.dark-task-summary{display:flex;align-items:center;text-align:left;gap:12px;width:100%}
+.dark-task-summary>div{display:grid;gap:4px;flex:1}
+@media(min-width:900px){
+ .app[data-theme="dark"] .sidebar{background:#101010;border-color:var(--line)}
+ .app[data-theme="dark"] .sidebar :is(nav button,.brand small,.sidebar-foot){color:var(--muted)}
+ .app[data-theme="dark"] .sidebar nav button.active,.app[data-theme="dark"] .sidebar nav button:hover{background:#24212a;color:var(--accent)}
+ .app[data-theme="dark"] .topbar{background:transparent}
+ .dark-overview{grid-template-columns:1fr 1fr}
+}
+.dark-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dark-week button{display:grid;gap:6px;justify-items:center;padding:10px 0;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.dark-week button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#101010}
+.dark-week button[aria-pressed="true"] small{color:#26202e}
+@media(min-width:360px) and (max-width:899px){
+ .app[data-theme="dark"] .module-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .app[data-theme="dark"] .module-card:not(.wide){flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;min-height:105px;padding:10px}
+ .app[data-theme="dark"] .module-card:not(.wide) .module-label{flex:none}
+ .app[data-theme="dark"] .module-card:not(.wide) .module-label b{white-space:normal;font-size:12px}
+ .app[data-theme="dark"] .module-card:not(.wide) .module-label>span{font-size:11px}
+ .app[data-theme="dark"] .module-card:not(.wide)>:last-child:not(.module-label){display:none}
+ .app[data-theme="dark"] .module-card.wide{grid-column:span 3}
+}

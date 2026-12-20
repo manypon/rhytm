@@ -8,7 +8,7 @@
 
 Привычки, задачи, финансы и фокус — в одном приложении внутри Telegram.
 
-![Version](https://img.shields.io/badge/version-0.1.1.3-9563e9?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.1.1.4-9563e9?style=flat-square)
 ![Alpha](https://img.shields.io/badge/status-alpha-f0a54b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Telegram-Mini%20App-229ED9?style=flat-square&logo=telegram&logoColor=white)
 [![CI](https://github.com/manypon/rhytm/actions/workflows/ci.yml/badge.svg)](https://github.com/manypon/rhytm/actions)
@@ -24,7 +24,7 @@
 
 <h2 align="center">Один день — одна точка входа</h2>
 
-<p align="center">Ритм объединяет повседневное планирование и личные записи в светлом, минималистичном интерфейсе на русском языке. Не нужно устанавливать отдельное приложение или регистрироваться по почте.</p>
+<p align="center">Ритм объединяет повседневное планирование и личные записи в минималистичном интерфейсе со светлой и тёмной темами на русском языке. Не нужно устанавливать отдельное приложение или регистрироваться по почте.</p>
 
 <h2 align="center">Возможности</h2>
 

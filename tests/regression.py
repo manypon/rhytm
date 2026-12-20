@@ -18,6 +18,27 @@ with sync_playwright() as p:
     def prof():page.locator('.top-avatar').click()
     def store():return page.evaluate("JSON.parse(localStorage.getItem('rhytm-demo-v1'))")
     seed=store()
+    # Theme selection must never modify the data model.
+    assert page.locator('.app').get_attribute('data-theme')=='light'
+    prof();btn('Оформление').click();btn('Тёмная').click()
+    assert page.locator('.app').get_attribute('data-theme')=='dark'
+    assert page.locator('html').get_attribute('data-theme')=='dark'
+    assert page.evaluate("getComputedStyle(document.querySelector('.app')).backgroundColor")=='rgb(8, 8, 8)'
+    assert store()==seed
+    page.reload(wait_until='networkidle')
+    assert page.locator('.app').get_attribute('data-theme')=='dark'
+    assert page.locator('.dark-week button').count()==7
+    for module in ['Привычки','Задачи','Финансы','Здоровье','Настроение','Фокус','Цели']:
+        mod(module)
+        assert page.locator('.app').get_attribute('data-theme')=='dark'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    mod('Здоровье');btn('Внести данные').click()
+    assert page.locator('.sheet').evaluate("(el)=>getComputedStyle(el).backgroundColor")=='rgb(20, 20, 20)'
+    btn('Закрыть').click()
+    prof();btn('Оформление').click();btn('Светлая').click()
+    assert page.locator('.app').get_attribute('data-theme')=='light'
+    page.reload(wait_until='networkidle');assert page.locator('.app').get_attribute('data-theme')=='light'
+    assert store()==seed
     for module,section,label,sub in [('Финансы','transactions','Продукты',None),('Привычки','habits','Выпить воду',None),('Задачи','tasks','Подготовить презентацию',None),('Задачи','projects','Личное','Проекты'),('Цели','goals','Купить новый ПК',None)]:
         mod(module)
         if sub:btn(sub).click()

@@ -1,5 +1,5 @@
 import type {State} from './model';
-declare global { interface Window {Telegram?:{WebApp?:{initData:string;ready:()=>void;expand:()=>void;setHeaderColor?:(v:string)=>void;setBackgroundColor?:(v:string)=>void;HapticFeedback?:{impactOccurred:(v:string)=>void;notificationOccurred:(v:string)=>void};BackButton?:{show:()=>void;hide:()=>void;onClick:(fn:()=>void)=>void;offClick:(fn:()=>void)=>void}}}} }
+declare global { interface Window {Telegram?:{WebApp?:{initData:string;ready:()=>void;expand:()=>void;setHeaderColor?:(v:string)=>void;setBackgroundColor?:(v:string)=>void;setBottomBarColor?:(v:string)=>void;HapticFeedback?:{impactOccurred:(v:string)=>void;notificationOccurred:(v:string)=>void};BackButton?:{show:()=>void;hide:()=>void;onClick:(fn:()=>void)=>void;offClick:(fn:()=>void)=>void}}}} }
 export const tg=window.Telegram?.WebApp;
 export const initData=tg?.initData||'';
 const env=(import.meta as ImportMeta&{env:Record<string,string>}).env;
@@ -10,3 +10,4 @@ export async function api<T=unknown>(body:Record<string,unknown>):Promise<T>{
 }
 export async function bootstrap():Promise<State>{return api<State>({action:'bootstrap'});}
 export function tap(){try{tg?.HapticFeedback?.impactOccurred('light');}catch{}}
+
