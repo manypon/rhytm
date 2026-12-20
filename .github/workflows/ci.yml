@@ -18,7 +18,7 @@ jobs:
       - run: npm test
       - run: npm run build
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       VITE_SUPABASE_URL: https://audit.invalid
       VITE_SUPABASE_PUBLISHABLE_KEY: synthetic-ci-only
