@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1.0 — alpha
+
+### Added
+- Серверная Telegram-авторизация через Vercel Secret и проверку HMAC подписанных данных.
+- Supabase Edge Function проверяет ответ доверенного HTTPS endpoint; при ошибке доступ блокируется.
+- Тесты сервера проверки подписи.
+
 ## 0.1.0.1 — alpha
 
 ### Fixed

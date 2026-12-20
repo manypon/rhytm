@@ -2,6 +2,25 @@ import {verifyTelegram,tables,validateRecord,validateProfile,validId,xp} from '.
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'apikey, content-type, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
 const output=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json; charset=utf-8'}});
 const url=Deno.env.get('SUPABASE_URL')||'';
+// Fixed trusted production host; never accept a verification URL from a request.
+const verifier='https://rhytm-blue.vercel.app/api/telegram-verify';
+type Identity={id:number;name:string};
+async function remoteAuth(initData:unknown):Promise<Identity|null>{
+  if(typeof initData!=='string'||initData.length>8192)return null;
+  const response=await fetch(verifier,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData}),redirect:'error',signal:AbortSignal.timeout(8000)});
+  if(response.status===401)return null;
+  if(!response.ok)throw Error('Verifier unavailable');
+  const user=await response.json();
+  if(!Number.isSafeInteger(user?.id)||user.id<=0||typeof user.name!=='string'||!user.name.trim()||user.name.length>120)throw Error('Invalid verifier response');
+  return {id:user.id,name:user.name};
+}
+async function authHealth(){
+  if(Deno.env.get('TELEGRAM_BOT_TOKEN'))return true;
+  try{
+    const r=await fetch(verifier,{redirect:'error',signal:AbortSignal.timeout(5000)});
+    return r.ok&&(await r.json()).configured===true;
+  }catch{return false;}
+}
 function serverKey(){try{return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}').default||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';}catch{return '';}}
 async function rest(path:string,method='GET',body?:unknown,prefer?:string){
   const key=serverKey();if(!url||!key)throw Error('database configuration');
@@ -28,9 +47,11 @@ Deno.serve(async req=>{
   let body;try{const raw=await req.text();if(raw.length>16000)return output({error:'Request too large'},413);body=JSON.parse(raw);}catch{return output({error:'Invalid JSON'},400);}
   if(!body||typeof body!=='object')return output({error:'Invalid JSON'},400);
   const token=Deno.env.get('TELEGRAM_BOT_TOKEN');
-  if(body.action==='health')return output({status:'ok',version:'0.1.0.0',telegramConfigured:!!token});
-  if(!token)return output({error:'Telegram-бот ещё не настроен'},503);
-  const user=await verifyTelegram(body.initData,token);if(!user)return output({error:'Сессия Telegram недействительна. Откройте приложение заново.'},401);
+  if(body.action==='health')return output({status:'ok',version:'0.1.1.0',telegramConfigured:await authHealth()});
+  let user:Identity|null;
+  try{user=token?await verifyTelegram(body.initData,token):await remoteAuth(body.initData);}
+  catch{return output({error:'Сервис авторизации временно недоступен. Попробуйте ещё раз.'},503);}
+  if(!user)return output({error:'Сессия Telegram недействительна. Откройте приложение заново.'},401);
   try{
     if(body.action==='bootstrap'){
       await rest('profiles?on_conflict=telegram_id','POST',{telegram_id:user.id,name:user.name},'resolution=ignore-duplicates,return=minimal');
