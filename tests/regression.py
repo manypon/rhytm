@@ -17,6 +17,17 @@ with sync_playwright() as p:
         page.locator('.module-card').filter(has_text=name).click()
     def prof():page.locator('.top-avatar').click()
     def store():return page.evaluate("JSON.parse(localStorage.getItem('rhytm-demo-v1'))")
+    def floating_nav():
+        for width in [320,390,430]:
+            page.set_viewport_size({'width':width,'height':844})
+            nav=page.locator('.bottom-nav')
+            box=nav.bounding_box()
+            assert box['x']>=9 and box['x']+box['width']<=width-9, box
+            assert box['y']+box['height']<=834, box
+            assert nav.evaluate("(el)=>getComputedStyle(el).borderBottomLeftRadius")=='25px'
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.set_viewport_size({'width':390,'height':844})
+    floating_nav()
     seed=store()
     # Theme selection must never modify the data model.
     assert page.locator('.app').get_attribute('data-theme')=='light'
@@ -28,6 +39,7 @@ with sync_playwright() as p:
     page.reload(wait_until='networkidle')
     assert page.locator('.app').get_attribute('data-theme')=='dark'
     assert page.locator('.dark-week button').count()==7
+    floating_nav()
     for module in ['Привычки','Задачи','Финансы','Здоровье','Настроение','Фокус','Цели']:
         mod(module)
         assert page.locator('.app').get_attribute('data-theme')=='dark'

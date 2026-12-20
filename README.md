@@ -8,7 +8,7 @@
 
 Привычки, задачи, финансы и фокус — в одном приложении внутри Telegram.
 
-![Version](https://img.shields.io/badge/version-0.1.1.4-9563e9?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.1.1.5-9563e9?style=flat-square)
 ![Alpha](https://img.shields.io/badge/status-alpha-f0a54b?style=flat-square)
 ![Platform](https://img.shields.io/badge/Telegram-Mini%20App-229ED9?style=flat-square&logo=telegram&logoColor=white)
 [![CI](https://github.com/manypon/rhytm/actions/workflows/ci.yml/badge.svg)](https://github.com/manypon/rhytm/actions)
