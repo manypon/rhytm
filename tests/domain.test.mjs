@@ -40,3 +40,13 @@ test('habit day uses server time in requested timezone',async()=>{
   assert.equal(validHabitDay('2026-12-19','UTC',now),false);
   assert.equal(validHabitDay('2026-12-20','invalid',now),false);
 });
+
+test('new entries reject past days but existing corrections preserve date',async()=>{
+ const {validEntryDay}=await import('../supabase/functions/rhytm-api/domain.mjs');
+ const now=new Date('2026-12-20T12:00:00Z');
+ assert.equal(validEntryDay('2026-12-19',null,'UTC',now),false);
+ assert.equal(validEntryDay('2026-12-19','2026-12-19','UTC',now),true);
+ assert.equal(validEntryDay('2026-12-20',null,'UTC',now),true);
+ assert.deepEqual(validateProfile({weight_kg:64.5,focus_notifications:true}),{weight_kg:64.5,focus_notifications:true});
+ assert.throws(()=>validateProfile({weight_kg:-1}));
+});

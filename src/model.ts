@@ -1,12 +1,12 @@
 export type Accent='purple'|'blue'|'teal'|'rose'|'amber';
-export type Profile={name:string;accent:Accent;currency:'RUB'|'USD'|'EUR';height_cm?:number|null};
+export type Profile={name:string;accent:Accent;currency:'RUB'|'USD'|'EUR';height_cm?:number|null;weight_kg?:number|null;focus_notifications?:boolean};
 type Base={id:string;created_at?:string};
 export type Habit=Base&{title:string;icon:string};
 export type HabitLog=Base&{habit_id:string;day:string};
 export type Project=Base&{title:string};
 export type Task=Base&{title:string;due_date:string|null;priority:'low'|'normal'|'high';project_id:string|null;done:boolean;completed_day:string|null};
-export type Transaction=Base&{title:string;kind:'income'|'expense';category:string;amount:number;day:string};
-export type Budget=Base&{category:string;amount:number;month:string};
+export type Transaction=Base&{currency?:Profile['currency'];title:string;kind:'income'|'expense';category:string;amount:number;day:string};
+export type Budget=Base&{currency?:Profile['currency'];category:string;amount:number;month:string};
 export type Health=Base&{day:string;water_ml:number;sleep_minutes:number;steps:number;weight:number|null};
 export type Mood=Base&{day:string;mood:number;note:string};
 export type Focus=Base&{day:string;minutes:number;title:string};
@@ -42,7 +42,7 @@ export function localSave(state:State){try{localStorage.setItem('rhytm-demo-v1',
 export function habitCount(d:Data,date=day()){return d.habits.filter(h=>d.habit_logs.some(l=>l.habit_id===h.id&&l.day===date)).length;}
 export function streak(d:Data){let n=0;let start=habitCount(d)?0:-1;while(n<3650&&habitCount(d,day(start-n))>0)n++;return n;}
 export function xp(d:Data){return d.habit_logs.length*10+d.tasks.filter(t=>t.done).length*20+d.focus_sessions.length*15+d.goals.filter(g=>g.progress===100).length*50;}
-export function money(value:number,currency:Profile['currency']){return new Intl.NumberFormat('ru-RU',{style:'currency',currency,maximumFractionDigits:2}).format(value);}
+export function money(value:number,currency:Profile['currency']){return !Number.isFinite(value)?'—':new Intl.NumberFormat('ru-RU',{style:'currency',currency,maximumFractionDigits:2}).format(value);}
 export function nfmt(v:number){return Intl.NumberFormat('ru-RU').format(v);}
 export function duration(minutes:number){return minutes>=60?Math.floor(minutes/60)+' ч '+minutes%60+' м':minutes+' мин';}
 export function applyPut<K extends Table>(data:Data,table:K,item:Item<K>):Data {const rows=data[table] as Item<K>[];return {...data,[table]:rows.some(r=>r.id===item.id)?rows.map(r=>r.id===item.id?item:r):[...rows,item]};}
@@ -53,3 +53,4 @@ export function applyDelete(data:Data,table:Table,id:string):Data{
   if(table==='projects')result.tasks=result.tasks.map(t=>t.project_id===id?{...t,project_id:null}:t);
   return result;
 }
+

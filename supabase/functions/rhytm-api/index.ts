@@ -1,4 +1,4 @@
-import {verifyTelegram,tables,validateRecord,validateProfile,validId,xp,validHabitDay,localDay} from './domain.mjs';
+import {verifyTelegram,tables,validateRecord,validateProfile,validId,xp,validHabitDay,localDay,validEntryDay} from './domain.mjs';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'apikey, content-type, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
 const output=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json; charset=utf-8'}});
 const url=Deno.env.get('SUPABASE_URL')||'';
@@ -32,7 +32,7 @@ async function rest(path:string,method='GET',body?:unknown,prefer?:string){
   const raw=await response.text();return raw?JSON.parse(raw):null;
 }
 async function load(id:number){
-  const profile=(await rest('profiles?telegram_id=eq.'+id+'&select=name,accent,currency,height_cm'))[0];
+  const profile=(await rest('profiles?telegram_id=eq.'+id+'&select=name,accent,currency,height_cm,weight_kg,focus_notifications'))[0];
   const pairs=await Promise.all(tables.map(async t=>{
     const rows=[];for(let offset=0;true;offset+=500){
       const page=await rest(t+'?user_id=eq.'+id+'&select=*&order=created_at.asc,id.asc&limit=500&offset='+offset);
@@ -47,7 +47,7 @@ Deno.serve(async req=>{
   let body;try{const raw=await req.text();if(raw.length>16000)return output({error:'Request too large'},413);body=JSON.parse(raw);}catch{return output({error:'Invalid JSON'},400);}
   if(!body||typeof body!=='object')return output({error:'Invalid JSON'},400);
   const token=Deno.env.get('TELEGRAM_BOT_TOKEN');
-  if(body.action==='health')return output({status:'ok',version:'0.1.1.2',telegramConfigured:await authHealth()});
+  if(body.action==='health')return output({status:'ok',version:'0.1.1.3',telegramConfigured:await authHealth()});
   let user:Identity|null;
   try{user=token?await verifyTelegram(body.initData,token):await remoteAuth(body.initData);}
   catch{return output({error:'Сервис авторизации временно недоступен. Попробуйте ещё раз.'},503);}
@@ -59,15 +59,33 @@ Deno.serve(async req=>{
     }
     if(body.action==='export')return output(await load(user.id));
     if(body.action==='erase'){await rest('profiles?telegram_id=eq.'+user.id,'DELETE',undefined,'return=minimal');return output({ok:true});}
+    if(body.action==='focus_schedule'){
+      if(!validId(body.id)||typeof body.endsAt!=='number'||body.endsAt<=Date.now()||body.endsAt>Date.now()+180*60000+10000)return output({error:'Некорректный таймер'},400);
+      const p=(await rest('profiles?telegram_id=eq.'+user.id+'&select=focus_notifications'))[0];
+      if(p?.focus_notifications)await rest('focus_notifications?on_conflict=user_id,id','POST',{user_id:user.id,id:body.id,due_at:new Date(body.endsAt).toISOString()},'resolution=merge-duplicates,return=minimal');return output({ok:true});
+    }
+    if(body.action==='focus_cancel'&&validId(body.id)){await rest('focus_notifications?user_id=eq.'+user.id+'&id=eq.'+body.id+'&dispatched_at=is.null','DELETE',undefined,'return=minimal');return output({ok:true});}
     if(body.action==='profile'){
       let value;try{value=validateProfile(body.record);}catch{return output({error:'Некорректные настройки'},400);}
-      await rest('profiles?telegram_id=eq.'+user.id,'PATCH',value,'return=minimal');return output({ok:true});
+      await rest('profiles?telegram_id=eq.'+user.id,'PATCH',value,'return=minimal');if(value.focus_notifications===false)await rest('focus_notifications?user_id=eq.'+user.id+'&dispatched_at=is.null','DELETE',undefined,'return=minimal');return output({ok:true});
     }
     if(!tables.includes(body.table))return output({error:'Unknown section'},400);
     const table=body.table;
     if(body.action==='put'){
       let record;try{record=validateRecord(table,body.record);}catch{return output({error:'Некорректная запись'},400);}
       if(table==='habit_logs'&&!validHabitDay(record.day,body.timeZone))return output({error:'Привычки можно отмечать только сегодня'},400);
+      if(['transactions','health_entries','mood_entries'].includes(table)&&!validHabitDay(record.day,body.timeZone)){
+        const old=(await rest(table+'?user_id=eq.'+user.id+'&id=eq.'+record.id+'&select=day'))[0];
+        if(!validEntryDay(record.day,old?.day,body.timeZone))return output({error:'Новые записи можно добавлять только сегодня'},400);
+      }
+      if(table==='tasks'&&record.completed_day&&!validHabitDay(record.completed_day,body.timeZone)){
+        const old=(await rest('tasks?user_id=eq.'+user.id+'&id=eq.'+record.id+'&select=completed_day'))[0];
+        if(old?.completed_day!==record.completed_day)return output({error:'Завершить задачу можно только сегодня'},400);
+      }
+      if((table==='transactions'||table==='budgets')&&!record.currency){
+        const old=(await rest(table+'?user_id=eq.'+user.id+'&id=eq.'+record.id+'&select=currency'))[0];
+        const p=(await rest('profiles?telegram_id=eq.'+user.id+'&select=currency'))[0];record.currency=old?.currency||p?.currency||'RUB';
+      }
       await rest(table+'?on_conflict=user_id,id','POST',{...record,user_id:user.id},'resolution=merge-duplicates,return=minimal');
       return output({ok:true});
     }
@@ -81,3 +99,4 @@ Deno.serve(async req=>{
     return output({error:'Unknown action'},400);
   }catch{return output({error:'Не удалось сохранить или загрузить данные. Попробуйте ещё раз.'},409);}
 });
+

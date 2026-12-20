@@ -34,8 +34,8 @@ export function validateRecord(table,r){
     case 'habit_logs':return {...base,habit_id:id(r.habit_id),day:date(r.day)};
     case 'projects':return {...base,title:str(r.title)};
     case 'tasks':return {...base,title:str(r.title),due_date:date(r.due_date,true),priority:one(r.priority,['low','normal','high']),project_id:id(r.project_id,true),done:bool(r.done),completed_day:r.done?date(r.completed_day):null};
-    case 'transactions':return {...base,title:str(r.title),kind:one(r.kind,['income','expense']),category:str(r.category,80),amount:num(r.amount,0.01,9999999999),day:date(r.day)};
-    case 'budgets':{const month=date(r.month);if(!month.endsWith('-01'))throw Error('invalid month');return {...base,category:str(r.category,80),amount:num(r.amount,0.01,9999999999),month};}
+    case 'transactions':return {...base,title:str(r.title),kind:one(r.kind,['income','expense']),category:str(r.category,80),amount:num(r.amount,0.01,9999999999),...(r.currency===undefined?{}:{currency:one(r.currency,['RUB','USD','EUR'])}),day:date(r.day)};
+    case 'budgets':{const month=date(r.month);if(!month.endsWith('-01'))throw Error('invalid month');return {...base,category:str(r.category,80),amount:num(r.amount,0.01,9999999999),...(r.currency===undefined?{}:{currency:one(r.currency,['RUB','USD','EUR'])}),month};}
     case 'health_entries':return {...base,day:date(r.day),water_ml:num(r.water_ml,0,15000,true),sleep_minutes:num(r.sleep_minutes,0,1440,true),steps:num(r.steps,0,200000,true),weight:r.weight===null?null:num(r.weight,0.01,9999)};
     case 'mood_entries':return {...base,day:date(r.day),mood:num(r.mood,1,5,true),note:str(r.note,2000,true)};
     case 'focus_sessions':return {...base,day:date(r.day),minutes:num(r.minutes,1,180,true),title:str(r.title,120,true)};
@@ -49,6 +49,8 @@ export function validateProfile(r){
   const result={};if('accent' in r)result.accent=one(r.accent,['purple','blue','teal','rose','amber']);
   if('currency' in r)result.currency=one(r.currency,['RUB','USD','EUR']);
   if('height_cm' in r)result.height_cm=r.height_cm===null?null:num(r.height_cm,1,300);
+  if('weight_kg' in r)result.weight_kg=r.weight_kg===null?null:num(r.weight_kg,1,1000);
+  if('focus_notifications' in r)result.focus_notifications=bool(r.focus_notifications);
   if(!Object.keys(result).length)throw Error('empty profile');return result;
 }
 export function localDay(timeZone='UTC',now=new Date()){
@@ -58,3 +60,6 @@ export function localDay(timeZone='UTC',now=new Date()){
 }
 export function validHabitDay(day,timeZone,now=new Date()){try{return date(day)===localDay(timeZone,now)}catch{return false}}
 export function xp(data){return data.habit_logs.length*10+data.tasks.filter(x=>x.done).length*20+data.focus_sessions.length*15+data.goals.filter(x=>x.progress===100).length*50;}
+
+
+export function validEntryDay(value,existing,timeZone,now=new Date()){try{return date(value)===localDay(timeZone,now)||existing===value}catch{return false}}

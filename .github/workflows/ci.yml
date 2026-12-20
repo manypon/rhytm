@@ -16,6 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm audit --audit-level=high
       - run: npm run build
   browser:
     runs-on: ubuntu-24.04
@@ -41,3 +42,4 @@ jobs:
           pid=$!; trap 'kill $pid' EXIT
           sleep 1
           python tests/regression.py
+

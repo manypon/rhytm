@@ -1,4 +1,13 @@
 # Changelog
+## 0.1.1.3 — alpha
+- Реальные скриншоты в README, обезличенный профиль.
+- Календарь истории, ограничения дат на клиенте и сервере, исправление графика настроения.
+- Рост и вес в профиле, десятичный ввод; сохранение истории здоровья.
+- Конвертация валют по курсам ЦБ РФ без перезаписи исходных сумм.
+- Финансовые итоги за период, пояснение ограничений экспорта Telegram.
+- Опциональное фоновое уведомление о фокусе через Telegram; требуется настройка Vault и Vercel.
+- Обновление Vite и регрессионные тесты.
+
 ## 0.1.1.2
 - Replace browser confirmations with in-app dialogs for record deletion, currency changes and data reset.
 - Queue writes and persist focus timers/completions locally with idempotent retry.
@@ -33,3 +42,4 @@
 - Действия создания, изменения, завершения и удаления записей; локальная демонстрация.
 - Схема Supabase с RLS и изоляцией по Telegram ID, Edge Function с проверкой HMAC.
 - Сборка Vite, Vercel-конфигурация, тесты валидации.
+
