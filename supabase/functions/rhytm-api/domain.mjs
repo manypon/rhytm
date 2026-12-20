@@ -44,5 +44,17 @@ export function validateRecord(table,r){
     default:throw Error('unknown table');
   }
 }
-export function validateProfile(r){return {accent:one(r.accent,['purple','blue','teal','rose','amber']),currency:one(r.currency,['RUB','USD','EUR'])};}
+export function validateProfile(r){
+  if(!r||typeof r!=='object'||Array.isArray(r))throw Error('invalid profile');
+  const result={};if('accent' in r)result.accent=one(r.accent,['purple','blue','teal','rose','amber']);
+  if('currency' in r)result.currency=one(r.currency,['RUB','USD','EUR']);
+  if('height_cm' in r)result.height_cm=r.height_cm===null?null:num(r.height_cm,1,300);
+  if(!Object.keys(result).length)throw Error('empty profile');return result;
+}
+export function localDay(timeZone='UTC',now=new Date()){
+  if(typeof timeZone!=='string'||timeZone.length>80)throw Error('invalid timezone');
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-');
+}
+export function validHabitDay(day,timeZone,now=new Date()){try{return date(day)===localDay(timeZone,now)}catch{return false}}
 export function xp(data){return data.habit_logs.length*10+data.tasks.filter(x=>x.done).length*20+data.focus_sessions.length*15+data.goals.filter(x=>x.progress===100).length*50;}

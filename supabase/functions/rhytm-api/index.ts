@@ -1,4 +1,4 @@
-import {verifyTelegram,tables,validateRecord,validateProfile,validId,xp} from './domain.mjs';
+import {verifyTelegram,tables,validateRecord,validateProfile,validId,xp,validHabitDay,localDay} from './domain.mjs';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'apikey, content-type, authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
 const output=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json; charset=utf-8'}});
 const url=Deno.env.get('SUPABASE_URL')||'';
@@ -32,9 +32,9 @@ async function rest(path:string,method='GET',body?:unknown,prefer?:string){
   const raw=await response.text();return raw?JSON.parse(raw):null;
 }
 async function load(id:number){
-  const profile=(await rest('profiles?telegram_id=eq.'+id+'&select=name,accent,currency'))[0];
+  const profile=(await rest('profiles?telegram_id=eq.'+id+'&select=name,accent,currency,height_cm'))[0];
   const pairs=await Promise.all(tables.map(async t=>{
-    const rows=[];for(let offset=0;offset<10000;offset+=500){
+    const rows=[];for(let offset=0;true;offset+=500){
       const page=await rest(t+'?user_id=eq.'+id+'&select=*&order=created_at.asc,id.asc&limit=500&offset='+offset);
       rows.push(...page.map(({user_id,...row}:Record<string,unknown>)=>row));if(page.length<500)break;
     }return [t,rows];
@@ -47,7 +47,7 @@ Deno.serve(async req=>{
   let body;try{const raw=await req.text();if(raw.length>16000)return output({error:'Request too large'},413);body=JSON.parse(raw);}catch{return output({error:'Invalid JSON'},400);}
   if(!body||typeof body!=='object')return output({error:'Invalid JSON'},400);
   const token=Deno.env.get('TELEGRAM_BOT_TOKEN');
-  if(body.action==='health')return output({status:'ok',version:'0.1.1.0',telegramConfigured:await authHealth()});
+  if(body.action==='health')return output({status:'ok',version:'0.1.1.2',telegramConfigured:await authHealth()});
   let user:Identity|null;
   try{user=token?await verifyTelegram(body.initData,token):await remoteAuth(body.initData);}
   catch{return output({error:'Сервис авторизации временно недоступен. Попробуйте ещё раз.'},503);}
@@ -57,6 +57,7 @@ Deno.serve(async req=>{
       await rest('profiles?on_conflict=telegram_id','POST',{telegram_id:user.id,name:user.name},'resolution=ignore-duplicates,return=minimal');
       return output(await load(user.id));
     }
+    if(body.action==='export')return output(await load(user.id));
     if(body.action==='erase'){await rest('profiles?telegram_id=eq.'+user.id,'DELETE',undefined,'return=minimal');return output({ok:true});}
     if(body.action==='profile'){
       let value;try{value=validateProfile(body.record);}catch{return output({error:'Некорректные настройки'},400);}
@@ -66,11 +67,16 @@ Deno.serve(async req=>{
     const table=body.table;
     if(body.action==='put'){
       let record;try{record=validateRecord(table,body.record);}catch{return output({error:'Некорректная запись'},400);}
+      if(table==='habit_logs'&&!validHabitDay(record.day,body.timeZone))return output({error:'Привычки можно отмечать только сегодня'},400);
       await rest(table+'?on_conflict=user_id,id','POST',{...record,user_id:user.id},'resolution=merge-duplicates,return=minimal');
       return output({ok:true});
     }
     if(body.action==='delete'&&validId(body.id)){
-      await rest(table+'?user_id=eq.'+user.id+'&id=eq.'+body.id,'DELETE',undefined,'return=minimal');return output({ok:true});
+      if(table==='habit_logs'){
+        let today;try{today=localDay(body.timeZone);}catch{return output({error:'Некорректный часовой пояс'},400);}
+        const rows=await rest(table+'?user_id=eq.'+user.id+'&id=eq.'+body.id+'&day=eq.'+today,'DELETE',undefined,'return=representation');
+        if(!rows?.length)return output({error:'Можно изменить только сегодняшние отметки'},400);
+      }else await rest(table+'?user_id=eq.'+user.id+'&id=eq.'+body.id,'DELETE',undefined,'return=minimal');return output({ok:true});
     }
     return output({error:'Unknown action'},400);
   }catch{return output({error:'Не удалось сохранить или загрузить данные. Попробуйте ещё раз.'},409);}

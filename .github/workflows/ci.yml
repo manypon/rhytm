@@ -17,3 +17,27 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+  browser:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://audit.invalid
+      VITE_SUPABASE_PUBLISHABLE_KEY: synthetic-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Isolated browser regression
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist &
+          pid=$!; trap 'kill $pid' EXIT
+          sleep 1
+          python tests/regression.py

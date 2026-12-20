@@ -5,7 +5,7 @@ export const initData=tg?.initData||'';
 const env=(import.meta as ImportMeta&{env:Record<string,string>}).env;
 export async function api<T=unknown>(body:Record<string,unknown>):Promise<T>{
   if(!env.VITE_SUPABASE_URL||!env.VITE_SUPABASE_PUBLISHABLE_KEY)throw Error('Сервер ещё не настроен.');
-  const res=await fetch(env.VITE_SUPABASE_URL+'/functions/v1/rhytm-api',{method:'POST',headers:{'Content-Type':'application/json',apikey:env.VITE_SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({...body,initData})});
+  const res=await fetch(env.VITE_SUPABASE_URL+'/functions/v1/rhytm-api',{method:'POST',headers:{'Content-Type':'application/json',apikey:env.VITE_SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({...body,initData,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone})});
   const result=await res.json().catch(()=>({error:'Сервер недоступен'}));if(!res.ok)throw Error(result.error||'Ошибка соединения');return result;
 }
 export async function bootstrap():Promise<State>{return api<State>({action:'bootstrap'});}

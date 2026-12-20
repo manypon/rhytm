@@ -1,5 +1,5 @@
 export type Accent='purple'|'blue'|'teal'|'rose'|'amber';
-export type Profile={name:string;accent:Accent;currency:'RUB'|'USD'|'EUR'};
+export type Profile={name:string;accent:Accent;currency:'RUB'|'USD'|'EUR';height_cm?:number|null};
 type Base={id:string;created_at?:string};
 export type Habit=Base&{title:string;icon:string};
 export type HabitLog=Base&{habit_id:string;day:string};

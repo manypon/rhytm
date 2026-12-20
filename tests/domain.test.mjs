@@ -25,3 +25,18 @@ test('invalid input rejected',()=>{
   assert.throws(()=>validateProfile({accent:'black',currency:'RUB'}));
 });
 test('completed work XP is derived, not client-supplied',()=>assert.equal(xp({habit_logs:[{},{}],tasks:[{done:true},{done:false}],focus_sessions:[{}],goals:[{progress:100},{progress:50}]}),105));
+test('profile partial updates and optional height',()=>{
+  assert.deepEqual(validateProfile({currency:'USD'}),{currency:'USD'});
+  assert.deepEqual(validateProfile({height_cm:175.5,user_id:999}),{height_cm:175.5});
+  assert.deepEqual(validateProfile({height_cm:null}),{height_cm:null});
+  assert.throws(()=>validateProfile({height_cm:301}));
+  assert.throws(()=>validateProfile({user_id:999}));
+});
+test('habit day uses server time in requested timezone',async()=>{
+  const {validHabitDay}=await import('../supabase/functions/rhytm-api/domain.mjs');
+  const now=new Date('2026-12-20T23:30:00Z');
+  assert.equal(validHabitDay('2026-12-21','Asia/Yakutsk',now),true);
+  assert.equal(validHabitDay('2026-12-20','Asia/Yakutsk',now),false);
+  assert.equal(validHabitDay('2026-12-19','UTC',now),false);
+  assert.equal(validHabitDay('2026-12-20','invalid',now),false);
+});

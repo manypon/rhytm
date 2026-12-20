@@ -1,4 +1,10 @@
 # Changelog
+## 0.1.1.2
+- Replace browser confirmations with in-app dialogs for record deletion, currency changes and data reset.
+- Queue writes and persist focus timers/completions locally with idempotent retry.
+- Add authenticated export with file share and copy fallback; profile height; current-day habit logging; mood chart gaps; achievement notifications.
+- Add regression browser and domain tests.
+
 
 ## 0.1.1.1 — alpha
 
