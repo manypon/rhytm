@@ -1,0 +1,3 @@
+project_id = "rhytm"
+[functions.rhytm-api]
+verify_jwt = false
